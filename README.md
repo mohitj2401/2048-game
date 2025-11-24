@@ -6,7 +6,9 @@ A modern implementation of the classic 2048 game using Flutter and Firebase.
 
 - **Classic 2048 Gameplay**: Swipe to merge tiles and reach 2048!
 - **Authentication**: Sign up and login using Email/Password (Firebase Auth).
-- **Leaderboard**: Compete with other players. The leaderboard displays the top scores and player names.
+- **Guest Mode**: Play anonymously without creating an account.
+- **Leaderboard**: Compete with other players. The leaderboard displays the top scores and player names (authenticated users only).
+- **Game State Persistence**: Your game progress is automatically saved. Resume your unfinished games when you return to the app!
 - **Session Persistence**: Stay logged in across app restarts.
 - **Responsive Design**: Beautiful UI with smooth animations.
 

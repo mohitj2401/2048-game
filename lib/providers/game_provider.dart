@@ -28,7 +28,34 @@ class GameProvider with ChangeNotifier {
   GameProvider({DatabaseService? dbService})
     : _dbService = dbService ?? DatabaseService() {
     _loadBestScore();
-    startGame();
+    _initGame();
+  }
+
+  void _initGame() {
+    // Try to load saved state synchronously
+    SharedPreferences.getInstance().then((prefs) {
+      final savedScore = prefs.getInt('game_score');
+      final savedIsGameOver = prefs.getBool('game_is_over');
+      final savedGridString = prefs.getString('game_grid');
+
+      if (savedScore != null &&
+          savedIsGameOver != null &&
+          savedGridString != null &&
+          !savedIsGameOver) {
+        // Restore saved state
+        _score = savedScore;
+        _isGameOver = savedIsGameOver;
+
+        // Reconstruct grid from flat list
+        final flatGrid = savedGridString.split(',').map(int.parse).toList();
+        _grid = List.generate(4, (i) => flatGrid.sublist(i * 4, (i + 1) * 4));
+
+        notifyListeners();
+      } else {
+        // No valid saved state, start new game
+        startGame();
+      }
+    });
   }
 
   void updateUser(User? user) {
@@ -47,7 +74,8 @@ class GameProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('best_score', _bestScore);
 
-      if (_user != null) {
+      // Only save to leaderboard if user is authenticated and NOT anonymous
+      if (_user != null && !(_user!.isAnonymous)) {
         await _dbService.saveScore(
           _user!.uid,
           _user!.displayName ?? 'Anonymous',
@@ -59,12 +87,31 @@ class GameProvider with ChangeNotifier {
     }
   }
 
-  void startGame() {
+  Future<void> _saveGameState() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('game_score', _score);
+    await prefs.setBool('game_is_over', _isGameOver);
+    // Flatten grid to a list of integers for storage
+    final flatGrid = _grid.expand((row) => row).toList();
+    await prefs.setString('game_grid', flatGrid.join(','));
+  }
+
+  Future<void> _clearGameState() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('game_score');
+    await prefs.remove('game_is_over');
+    await prefs.remove('game_grid');
+  }
+
+  void startGame({bool clearSavedState = false}) {
     _score = 0;
     _isGameOver = false;
     _grid = List.generate(4, (_) => List.filled(4, 0));
     spawnTile();
     spawnTile();
+    if (clearSavedState) {
+      _clearGameState(); // Only clear saved state when explicitly requested
+    }
     notifyListeners();
   }
 
@@ -100,6 +147,7 @@ class GameProvider with ChangeNotifier {
     if (!_canMove()) {
       _isGameOver = true;
       _updateBestScore();
+      _clearGameState(); // Clear saved state when game is over
     }
   }
 
@@ -177,6 +225,7 @@ class GameProvider with ChangeNotifier {
 
       spawnTile();
       _checkGameOver();
+      _saveGameState(); // Save game state after each move
       notifyListeners();
     }
   }
