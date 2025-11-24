@@ -48,6 +48,15 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> signInAnonymously() async {
+    try {
+      await _auth.signInAnonymously();
+      await _updateSession();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
     final prefs = await SharedPreferences.getInstance();

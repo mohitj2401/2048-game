@@ -92,7 +92,7 @@ class GameScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () {
-                        gameProvider.startGame();
+                        gameProvider.startGame(clearSavedState: true);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF8F7A66),

@@ -87,6 +87,31 @@ class _AuthScreenState extends State<AuthScreen> {
                     _isLogin ? 'Create an account' : 'Have an account? Login',
                   ),
                 ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () async {
+                    final auth = Provider.of<AuthProvider>(
+                      context,
+                      listen: false,
+                    );
+                    final scaffoldMessenger = ScaffoldMessenger.of(context);
+                    try {
+                      await auth.signInAnonymously();
+                    } catch (e) {
+                      String message = 'An error occurred';
+                      if (e is FirebaseAuthException) {
+                        message = e.message ?? message;
+                      }
+                      scaffoldMessenger.showSnackBar(
+                        SnackBar(
+                          content: Text(message),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Play as Guest'),
+                ),
               ],
             ),
           ),
